@@ -62,44 +62,42 @@ void insertFirstPemain(adrTim T, adrPemain P){
 
 adrTim findTim(ListTim L, string namaTim){
     adrTim T = L.first;
-    while (T != NULL) {
-        if (T->namaTim == namaTim) {
-            return T;
-        }
+    while (T != NULL && T->namaTim != namaTim) {
         T = T->next;
     }
+    return T;
 }
 
 adrPemain findPemainInTim(adrTim T, string idPemain){
     if (T == NULL) {
         return NULL;
     }
+
     adrPemain P = T->firstChild;
-    while (P != NULL) {
-        if (P->idPemain == idPemain) {
-            return P;
-        }
+    while (P != NULL && P->idPemain != idPemain) {
         P = P->next;
     }
+    return P;
 }
 
 adrPemain findPemainByID(ListTim L, string idPemain, adrTim &timInduk){
-    for (adrTim T = L.first; T != NULL; T = T->next) {
-        adrPemain P = findPemainInTim(T, idPemain);
+    adrPemain P = NULL;
+    timInduk = NULL;
+    for (adrTim T = L.first; T != NULL && P == NULL; T = T->next) {
+        P = findPemainInTim(T, idPemain);
         if (P != NULL) {
             timInduk = T;
-            return P;
         }
     }
-    timInduk = NULL;
-    return NULL;
+    return P;
 }
+
 void cariDanTampilPemain(ListTim L, string keyword){
     bool found = false;
     for (adrTim T = L.first; T != NULL; T = T->next) {
         for (adrPemain P = T->firstChild; P != NULL; P = P->next) {
             if (P->idPemain == keyword || P->nickname == keyword) {
-                cout << "[" << P->idPemain << "] " << P->nickname << " [" << P->role << "] " << P->poin << " poin " << " | Tim: " << T->namaTim << endl;
+                cout << "[" << P->idPemain << "] " << P->nickname << " [" << P->role << "] " << P->poin << " poin | Tim: " << T->namaTim << endl;
                 found = true;
             }
         }
@@ -110,43 +108,61 @@ void cariDanTampilPemain(ListTim L, string keyword){
 }
 
 bool isRelasiTimPemain(ListTim L, string namaTim, string idPemain){
-    return findTim(L, namaTim) != NULL && findPemainByID(L, idPemain, *(new adrTim)) != NULL;
+    adrTim T = findTim(L, namaTim);
+    return findPemainInTim(T, idPemain) != NULL;
 }
 
 
 void deletePemainMLL(adrTim T, adrPemain &P){
-    if (T->firstChild == P) {
-        T->firstChild = P->next;
-    } else {
-        adrPemain prev = T->firstChild;
-        while (prev != NULL && prev->next != P) {
-            prev = prev->next;
+    if (T != NULL && P != NULL){
+        bool ketemu = false;
+        if (T->firstChild == P) {
+            T->firstChild = P->next;
+            ketemu = true;
+        } else {
+            adrPemain prev = T->firstChild;
+            while (prev != NULL && prev->next != P) {
+                prev = prev->next;
+            }
+            if (prev != NULL) {
+                prev->next = P->next;
+                ketemu = true;
+            }
         }
-        if (prev != NULL) {
-            prev->next = P->next;
+        if (ketemu) {
+            P->next = NULL;
+            dealokasiPemain(P);
         }
     }
-    P->next = NULL;
-    dealokasiPemain(P);
 }
 
 void deleteTimMLL(ListTim &L, adrTim &T){
-    while (T->firstChild != NULL) {
-        adrPemain P = T->firstChild;
-        
-    }
-    if (L.first == T) {
-        L.first = T->next;
-    } else {
-        adrTim prev = L.first;
-        while (prev != NULL && prev->next != T) {
-            prev = prev->next;
+    if (L.first != NULL && T != NULL) {
+        bool ketemu = false;
+        if (L.first == T) {
+            L.first = T->next;
+            ketemu = true;
+        } else {
+            adrTim prev = L.first;
+            while (prev != NULL && prev->next != T) {
+                prev = prev->next;
+            }
+            if (prev != NULL) {
+                prev->next = T->next;
+                ketemu = true;
+            }
         }
-        if (prev != NULL) {
-            prev->next = T->next;
+        if (ketemu) {
+            T->next = NULL;
+            while (T->firstChild != NULL) {
+                adrPemain P = T->firstChild;
+                T->firstChild = P->next;
+                P->next = NULL;
+                dealokasiPemain(P);
+            }
+            dealokasiTim(T);
         }
     }
-    dealokasiTim(T);
 }
 
 void showAllTim(ListTim L) {

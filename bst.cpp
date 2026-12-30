@@ -2,9 +2,8 @@
 #include "bst.h"
 using namespace std;
 
-static void cetak(adrPemain P) {
-    cout << P->idPemain << " | " << P->nickname << " | " << P->role
-         << " | " << P->poin << " poin" << endl;
+void cetak(adrPemain P) {
+    cout << "[" << P->idPemain << "] " << P->nickname << " [" << P->role << "] " << P->poin << " poin" << endl;
 }
 
 void createTree(adrBST &root) { root = NULL; }
